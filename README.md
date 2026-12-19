@@ -94,3 +94,13 @@ The app contains a Quick Look extension: select a `.md` file in Finder and press
 - Window restoration is off. No Xcode project and no automated tests yet. Ad-hoc signed, not notarized.
 - After reinstalling the app, re-register the Quick Look extension if previews stop appearing:
   `pluginkit -a /Applications/MDViewer.app/Contents/PlugIns/MDViewerQL.appex && pluginkit -e use -i dev.local.MDViewer.QL`
+
+## Credits and license
+
+MDViewer's own code is MIT (see `LICENSE`). It was written with Claude Code (Anthropic); the app icon was drawn with
+Codex (OpenAI). The idea came from looking at [Masakai/mdviewer](https://github.com/Masakai/mdviewer) (MIT, Masanori Sakai).
+This is a separate, from-scratch implementation: SwiftPM instead of an Xcode project, a different renderer and
+security model, and no source files shared with that project.
+
+Bundled, unmodified libraries: marked (MIT), DOMPurify (Apache-2.0), highlight.js (BSD-3-Clause). Their license
+texts are in `Resources/web/THIRD-PARTY-LICENSES.txt` and ship inside the app bundle.
