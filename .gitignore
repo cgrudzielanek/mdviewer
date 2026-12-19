@@ -1,0 +1,9 @@
+.build/
+build/
+dist/
+.DS_Store
+*.zip
+*.dmg
+tools/AppIcon.iconset/
+tools/AppIcon.icns
+tools/icon-1024.png
