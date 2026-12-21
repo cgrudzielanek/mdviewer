@@ -36,6 +36,8 @@ td code, th code { white-space: nowrap; }   /* keep names like rg-lz-np-dev-eus2
 pre { background: var(--code-bg); border-radius: 8px; padding: 14px 16px; overflow-x: auto; }
 #content pre code.hljs, #content pre code { background: transparent; padding: 0; display: block; }
 img { max-width: 100%; }
+.diagram { margin: 0 0 1em; }
+.diagram iframe { display: block; width: 100%; border: 0; background: transparent; }
 .img-blocked { display: inline-block; padding: 2px 8px; color: var(--muted);
   border: 1px dashed var(--border); border-radius: 6px; font-size: 13px; }
 table { border-collapse: collapse; display: block; overflow-x: auto; max-width: 100%; }
@@ -48,5 +50,5 @@ kbd { font: 12px ui-monospace, Menlo, monospace; border: 1px solid var(--border)
   #content { max-width: none; padding: 0; }
   pre { white-space: pre-wrap; break-inside: avoid; }
   h1, h2, h3, h4 { break-after: avoid; }
-  img, table, blockquote { break-inside: avoid; }
+  img, table, blockquote, .diagram { break-inside: avoid; }
 }

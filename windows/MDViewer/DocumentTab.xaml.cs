@@ -83,6 +83,11 @@ public partial class DocumentTab : UserControl
         core.WebResourceRequested += OnResourceRequested;
         core.WebMessageReceived += OnWebMessage;
         core.NavigationStarting += OnNavigationStarting;
+        // Sub-frames may only be the Mermaid diagram page (top-level navigation is handled by NavigationStarting).
+        core.FrameNavigationStarting += (_, e) =>
+        {
+            if (!(Uri.TryCreate(e.Uri, UriKind.Absolute, out var u) && u == WebAssets.Frame)) e.Cancel = true;
+        };
         core.NewWindowRequested += (_, e) => { e.Handled = true; OpenExternal(e.Uri); };
         core.PermissionRequested += (_, e) => e.State = CoreWebView2PermissionState.Deny;
         core.DownloadStarting += (_, e) => e.Cancel = true;
