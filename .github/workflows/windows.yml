@@ -49,7 +49,21 @@ jobs:
             Compress-Archive -Path "dist/$name/*" -DestinationPath "dist/$name.zip"
           }
 
+      # Installer for IT deployment (Intune etc.): per-machine, silent-capable, adds "Open with" for Markdown.
+      - name: Installer
+        shell: pwsh
+        run: |
+          $version = ([xml](Get-Content windows/MDViewer/MDViewer.csproj)).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
+          Copy-Item LICENSE out/full/LICENSE.txt
+          Copy-Item Resources/web/THIRD-PARTY-LICENSES.txt out/full/
+          choco install innosetup --no-progress -y
+          $iscc = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
+          & $iscc "/DAppVersion=$version" "/DArch=${{ matrix.rid }}" "/DSourceDir=$PWD\out\full" "/O$PWD\dist" windows/installer/MDViewer.iss
+          if ($LASTEXITCODE -ne 0) { throw "ISCC failed ($LASTEXITCODE)" }
+
       - uses: actions/upload-artifact@v7
         with:
           name: MDViewer-windows-${{ matrix.rid }}
-          path: dist/*.zip
+          path: |
+            dist/*.zip
+            dist/*.exe

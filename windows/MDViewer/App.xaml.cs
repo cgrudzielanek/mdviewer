@@ -6,6 +6,8 @@ namespace MDViewer;
 
 public partial class App : Application
 {
+    private SingleInstance? _single;
+
     private void OnStartup(object sender, StartupEventArgs e)
     {
         Log.Write("start");
@@ -24,7 +26,11 @@ public partial class App : Application
             Shutdown();
             return;
         }
+        _single = new SingleInstance("MDViewer");
+        if (!_single.IsFirst && _single.SendToFirst(e.Args)) { Shutdown(); return; }   // hand off to the running window
+
         var window = new MainWindow(e.Args);
         window.Show();
+        if (_single.IsFirst) _single.Listen(files => Dispatcher.Invoke(() => window.OpenFromOtherInstance(files)));
     }
 }

@@ -28,6 +28,11 @@ dotnet publish windows/MDViewer/MDViewer.csproj -c Release -r win-x64 --self-con
 It also cross-compiles from macOS. GitHub Actions (`.github/workflows/windows.yml`) builds x64 and ARM64.
 
 ## Not done yet
-Folder file tree, find-in-page UI (the WebView2 built-in Ctrl+F may work), open-recent, single-instance
-(each double-click starts a new window), file association/installer, code signing (an unsigned exe triggers SmartScreen),
+Folder file tree, find-in-page UI (the WebView2 built-in Ctrl+F may work), open-recent
+(done), file association/installer (done, see below), code signing (an unsigned exe triggers SmartScreen),
 Explorer preview handler.
+
+## Installer and Intune
+CI also builds `MDViewer-Setup-<version>-x64.exe` / `-arm64.exe` (Inno Setup, per machine, silent-capable, adds "Open with"
+for `.md`). See `installer/INTUNE.md` for packaging it as an Intune Win32 app, and `installer/UAT.md` for a tester script.
+A second launch (double-clicking another `.md`) opens a tab in the running window. Help > About shows version and log path.

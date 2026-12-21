@@ -29,6 +29,7 @@
             </MenuItem>
             <MenuItem Header="_Help">
                 <MenuItem Header="_Licenses" Click="OnLicenses"/>
+                <MenuItem Header="_About MDViewer" Click="OnAbout"/>
             </MenuItem>
         </Menu>
 

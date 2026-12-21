@@ -149,6 +149,14 @@ public partial class MainWindow : Window
 
     private void UpdateWindowTitle() => Title = Current is { IsBlank: false } d ? $"{d.Title} — MDViewer" : "MDViewer";
 
+    /// <summary>Another launch (e.g. a second double-click in Explorer) sent files: open them here and come to the front.</summary>
+    public async void OpenFromOtherInstance(string[] files)
+    {
+        if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
+        Activate();
+        foreach (var f in files.Where(IsMarkdownFile)) await OpenPathAsync(f, null);
+    }
+
     // ---- Commands --------------------------------------------------------------------------------------------------
 
     private async void OnNewTab(object sender, RoutedEventArgs e) => await NewTabAsync();
@@ -190,6 +198,21 @@ public partial class MainWindow : Window
         Application.Current.ThemeMode = mode switch { "light" => ThemeMode.Light, "dark" => ThemeMode.Dark, _ => ThemeMode.System };
         foreach (var t in _tabs) ((DocumentTab)t.Tag).SetColorScheme(mode);
         if (save) _settings.Save();
+    }
+
+    private void OnAbout(object sender, RoutedEventArgs e)
+    {
+        string version = typeof(MainWindow).Assembly
+            .GetCustomAttributes(typeof(System.Reflection.AssemblyInformationalVersionAttribute), false)
+            .OfType<System.Reflection.AssemblyInformationalVersionAttribute>().FirstOrDefault()?.InformationalVersion ?? "?";
+        int plus = version.IndexOf('+');                         // 1.0.0+<full commit> -> 1.0.0 (<short commit>)
+        if (plus >= 0) version = $"{version[..plus]} ({version[(plus + 1)..][..Math.Min(7, version.Length - plus - 1)]})";
+        string webview;
+        try { webview = CoreWebView2Environment.GetAvailableBrowserVersionString(); } catch { webview = "not found"; }
+        MessageBox.Show(this,
+            $"MDViewer {version}\n\nA small Markdown viewer. MIT licensed.\nhttps://github.com/cgrudzielanek/mdviewer\n\n"
+            + $"WebView2 runtime: {webview}\nLog file: {Log.UserLogPath}",
+            "About MDViewer", MessageBoxButton.OK, MessageBoxImage.Information);
     }
 
     private void OnLicenses(object sender, RoutedEventArgs e)

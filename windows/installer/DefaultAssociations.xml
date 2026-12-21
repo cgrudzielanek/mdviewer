@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Optional: makes MDViewer the default for Markdown on user profiles created after this is applied.
+     Apply with:  Dism /Online /Import-DefaultAppAssociations:DefaultAssociations.xml
+     or via your management policy for default associations. It does not override a choice a user already made. -->
+<DefaultAssociations>
+  <Association Identifier=".md" ProgId="MDViewer.Markdown" ApplicationName="MDViewer" />
+  <Association Identifier=".markdown" ProgId="MDViewer.Markdown" ApplicationName="MDViewer" />
+  <Association Identifier=".mdown" ProgId="MDViewer.Markdown" ApplicationName="MDViewer" />
+  <Association Identifier=".mkd" ProgId="MDViewer.Markdown" ApplicationName="MDViewer" />
+</DefaultAssociations>
