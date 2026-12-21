@@ -110,6 +110,19 @@
     }
   });
 
+  // Windows/WebView2: the page covers the window, so file drops land here. Hand the files to the app, which opens the
+  // Markdown ones as tabs. (On macOS drops are handled natively and window.chrome doesn't exist.)
+  const wv = window.chrome && window.chrome.webview;
+  if (wv && wv.postMessageWithAdditionalObjects) {
+    const hasFiles = (e) => e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files');
+    window.addEventListener('dragover', (e) => { if (hasFiles(e)) { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; } });
+    window.addEventListener('drop', (e) => {
+      if (!hasFiles(e)) return;
+      e.preventDefault();
+      if (e.dataTransfer.files.length) wv.postMessageWithAdditionalObjects('files-dropped', e.dataTransfer.files);
+    });
+  }
+
   window.render = render;
   window.scrollToHeading = scrollToHeading;
   post({ type: 'ready' });

@@ -38,8 +38,9 @@
             <GridSplitter Grid.Column="1" Width="5" HorizontalAlignment="Center" VerticalAlignment="Stretch"
                           Background="Transparent" ResizeBehavior="PreviousAndNext"/>
 
-            <!-- AllowExternalDrop=false: file drops go to the window (which opens them) instead of navigating the page. -->
-            <wv2:WebView2 x:Name="Web" Grid.Column="2" AllowExternalDrop="False"/>
+            <!-- Drops land on the page (it covers the window); app.js forwards the files and we open them as tabs.
+                 The page never navigates to a dropped file: preventDefault there, and NavigationStarting cancels. -->
+            <wv2:WebView2 x:Name="Web" Grid.Column="2"/>
             <!-- A WebView2 can't be overlaid (it's a separate window), so the empty/error text swaps with it. -->
             <TextBlock x:Name="Message" Grid.Column="2" TextWrapping="Wrap" TextAlignment="Center"
                        HorizontalAlignment="Center" VerticalAlignment="Center" Margin="32" Opacity="0.7" FontSize="15"

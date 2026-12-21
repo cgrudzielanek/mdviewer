@@ -230,6 +230,14 @@ public partial class DocumentTab : UserControl
         {
             using var doc = JsonDocument.Parse(e.WebMessageAsJson);
             var root = doc.RootElement;
+            if (root.ValueKind == JsonValueKind.String)            // postMessageWithAdditionalObjects: a name plus files
+            {
+                if (root.GetString() == "files-dropped")
+                    foreach (var o in e.AdditionalObjects)
+                        if (o is CoreWebView2File f && PathPolicy.MarkdownExtensions.Contains(Path.GetExtension(f.Path)) && File.Exists(f.Path))
+                            OpenRequested?.Invoke(Path.GetFullPath(f.Path), null);
+                return;
+            }
             switch (root.GetProperty("type").GetString())
             {
                 case "ready":

@@ -33,7 +33,7 @@
         </Menu>
 
         <!-- Headers only. The documents live in Host: a WebView2 inside a TabControl is torn down on every switch. -->
-        <TabControl x:Name="Tabs" DockPanel.Dock="Top" BorderThickness="0" Padding="0"
+        <TabControl x:Name="Tabs" DockPanel.Dock="Top" BorderThickness="0" Padding="0" Margin="6,4,6,0"
                     SelectionChanged="OnTabSelected"/>
         <Grid x:Name="Host"/>
     </DockPanel>
