@@ -7,10 +7,18 @@ import UniformTypeIdentifiers
 final class BundleSchemeHandler: NSObject, WKURLSchemeHandler {
     static let scheme = "mdv"
     static let indexURL = URL(string: "mdv://app/index.html")!
+    /// The only page that may load in a (sandboxed) frame: it renders Mermaid diagrams.
+    static let frameURL = URL(string: "mdv://app/mermaid.html")!
 
     static let csp = "default-src 'none'; script-src mdv:; style-src mdv:; img-src data: mdvlocal:; font-src 'none'; "
-        + "connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; "
+        + "connect-src 'none'; media-src 'none'; object-src 'none'; frame-src mdv:; "
         + "form-action 'none'; base-uri 'none'"
+
+    /// For mermaid.html only. Mermaid styles its SVG inline, so this page allows inline styles (and nothing else more
+    /// than the main page): no network, no frames, and `sandbox` keeps it in an opaque origin even if opened directly.
+    static let frameCsp = "default-src 'none'; script-src mdv:; style-src mdv: 'unsafe-inline'; img-src data:; "
+        + "font-src 'none'; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; "
+        + "form-action 'none'; base-uri 'none'; sandbox allow-scripts"
 
     private let root = Bundle.main.resourceURL!.appendingPathComponent("web", isDirectory: true)
 
@@ -30,7 +38,7 @@ final class BundleSchemeHandler: NSObject, WKURLSchemeHandler {
         }
         let headers = ["Content-Type": mime,
                        "Content-Length": String(data.count),
-                       "Content-Security-Policy": Self.csp,
+                       "Content-Security-Policy": file.lastPathComponent == "mermaid.html" ? Self.frameCsp : Self.csp,
                        "X-Content-Type-Options": "nosniff",
                        "Cache-Control": "no-store"]
         task.didReceive(HTTPURLResponse(url: url, statusCode: 200, httpVersion: "HTTP/1.1", headerFields: headers)!)

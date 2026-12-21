@@ -3,4 +3,6 @@ Bundled third-party libraries (no CDN, loaded from the app bundle):
 - DOMPurify 3.5.1 (MPL-2.0 OR Apache-2.0) - purify.min.js
 - highlight.js 11.13.0 (BSD-3-Clause), github / github-dark themes - highlight.min.js, hljs-*.css
 
-Fetched via npm: marked, dompurify, @highlightjs/cdn-assets (versions above, unmodified). Full license texts: THIRD-PARTY-LICENSES.txt.
+- mermaid 13.0.0 (MIT) - mermaid.min.js (renders ```mermaid diagrams inside a sandboxed frame; bundles d3 and others, notices kept in the file)
+
+Fetched via npm: marked, dompurify, @highlightjs/cdn-assets, mermaid (versions above, unmodified). Full license texts: THIRD-PARTY-LICENSES.txt.

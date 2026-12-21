@@ -42,6 +42,7 @@ GitHub Actions (Actions > Windows build > Artifacts); each zip has a self-contai
 - Open via File > Open (Cmd+O), drag a file onto a window, double-click/Open With in Finder
 - Live reload when the file changes (polls mtime/size every 0.5s, so atomic-save editors work; scroll position is kept)
 - TOC sidebar built from headings, click to jump
+- Mermaid diagrams (```mermaid blocks), each rendered in a sandboxed frame
 - Syntax highlighting (highlight.js), GFM tables/task lists, YAML front matter shown as a code block
 - Light/dark follows the system
 - Find in page: Cmd+F, Cmd+G / Shift+Cmd+G
@@ -90,6 +91,11 @@ The app contains a Quick Look extension: select a `.md` file in Finder and press
 - Images: `data:` images and relative images from the granted folder (`mdvlocal://`, confined to that folder after
   resolving symlinks, image types only, 30 MB cap). Remote images are blocked and shown as a placeholder, so a document
   can't phone home.
+- Mermaid diagrams: each ```mermaid block renders in an `<iframe sandbox="allow-scripts">` (opaque origin, no network, no
+  nested frames, no access to the page or the app) that loads `mermaid.html` with its own CSP. That page is the only place
+  inline styles are allowed, because Mermaid styles its SVG inline. Mermaid runs at `securityLevel: 'strict'`. The page
+  sends the frame only the diagram text and accepts only a height back; the app ignores any message that doesn't come
+  from the top-level page.
 - Documents over 20 MB are refused. Files are read off the main thread.
 - App Sandbox with `files.user-selected.read-only` and app-scoped bookmarks (remembers folders you granted, read-only).
   See the note on `network.client` below.

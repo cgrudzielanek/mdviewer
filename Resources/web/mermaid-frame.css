@@ -1,0 +1,7 @@
+html, body { margin: 0; background: transparent; overflow: hidden; }
+#out { display: flex; justify-content: center; }
+#out svg { max-width: 100%; height: auto; }
+.error { font: 13px/1.4 -apple-system, "Segoe UI", sans-serif; color: #b42318; padding: 8px 10px;
+  border: 1px dashed #b42318; border-radius: 6px; }
+/* A dark-themed diagram would be unreadable on white paper, so flip it back when printing. */
+@media print { html.dark { filter: invert(1) hue-rotate(180deg); } }
