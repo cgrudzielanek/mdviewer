@@ -1,13 +1,13 @@
 # Deploying MDViewer with Intune (Windows)
 
-CI builds `MDViewer-Setup-<version>-x64.exe` and `-arm64.exe` (Actions > Windows build > Artifacts).
+CI builds `MDViewer-Setup-<version>-win-x64.exe` and `-win-arm64.exe` (Actions > Windows build > Artifacts).
 Wrap one as a Win32 app:
 
 1. Put the setup exe in an empty folder and run (Microsoft Win32 Content Prep Tool):
-   `IntuneWinAppUtil.exe -c <folder> -s MDViewer-Setup-<version>-x64.exe -o <output folder>`
+   `IntuneWinAppUtil.exe -c <folder> -s MDViewer-Setup-<version>-win-x64.exe -o <output folder>`
 2. Intune admin center > Apps > Windows > Add > Windows app (Win32), upload the `.intunewin`.
 3. Settings:
-   - Install command: `MDViewer-Setup-<version>-x64.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP-`
+   - Install command: `MDViewer-Setup-<version>-win-x64.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP-`
    - Uninstall command: `"%ProgramFiles%\MDViewer\unins000.exe" /VERYSILENT /SUPPRESSMSGBOXES /NORESTART`
    - Install behavior: **System** (it installs per machine into Program Files)
    - Requirements: 64-bit OS; use the x64 package for Intel/AMD devices and the arm64 package for ARM devices

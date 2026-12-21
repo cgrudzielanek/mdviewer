@@ -33,6 +33,6 @@ Folder file tree, find-in-page UI (the WebView2 built-in Ctrl+F may work), open-
 Explorer preview handler.
 
 ## Installer and Intune
-CI also builds `MDViewer-Setup-<version>-x64.exe` / `-arm64.exe` (Inno Setup, per machine, silent-capable, adds "Open with"
+CI also builds `MDViewer-Setup-<version>-win-x64.exe` / `-win-arm64.exe` (Inno Setup, per machine, silent-capable, adds "Open with"
 for `.md`). See `installer/INTUNE.md` for packaging it as an Intune Win32 app, and `installer/UAT.md` for a tester script.
 A second launch (double-clicking another `.md`) opens a tab in the running window. Help > About shows version and log path.
