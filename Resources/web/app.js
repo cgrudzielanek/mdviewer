@@ -1,8 +1,7 @@
 'use strict';
 (function () {
   const content = document.getElementById('content');
-  // Native bridge: WKWebView on macOS, WebView2 on Windows. Same message shapes either way.
-  const post = (msg) => (window.webkit ? window.webkit.messageHandlers.mdv : window.chrome.webview).postMessage(msg);
+  const post = (msg) => window.webkit.messageHandlers.mdv.postMessage(msg);
 
   // Sanitizer policy: no inline styles/ids/forms; only http(s), mailto and #anchors as URLs
   // (data: is allowed on <img> by DOMPurify itself; non-data images are replaced below).
@@ -145,19 +144,6 @@
       post({ type: 'link', href });
     }
   });
-
-  // Windows/WebView2: the page covers the window, so file drops land here. Hand the files to the app, which opens the
-  // Markdown ones as tabs. (On macOS drops are handled natively and window.chrome doesn't exist.)
-  const wv = window.chrome && window.chrome.webview;
-  if (wv && wv.postMessageWithAdditionalObjects) {
-    const hasFiles = (e) => e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files');
-    window.addEventListener('dragover', (e) => { if (hasFiles(e)) { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; } });
-    window.addEventListener('drop', (e) => {
-      if (!hasFiles(e)) return;
-      e.preventDefault();
-      if (e.dataTransfer.files.length) wv.postMessageWithAdditionalObjects('files-dropped', e.dataTransfer.files);
-    });
-  }
 
   window.render = render;
   window.scrollToHeading = scrollToHeading;
