@@ -10,11 +10,19 @@ namespace MDViewer.Core;
 internal static class WebAssets
 {
     public static readonly Uri Index = new("mdv://app/index.html");
+    /// <summary>The only page that may load in a (sandboxed) frame: it renders Mermaid diagrams.</summary>
+    public static readonly Uri Frame = new("mdv://app/mermaid.html");
 
     // Identical to BundleSchemeHandler.csp on macOS.
     public const string Csp = "default-src 'none'; script-src mdv:; style-src mdv:; img-src data: mdvlocal:; font-src 'none'; "
-                            + "connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; "
+                            + "connect-src 'none'; media-src 'none'; object-src 'none'; frame-src mdv:; "
                             + "form-action 'none'; base-uri 'none'";
+
+    // Identical to BundleSchemeHandler.frameCsp on macOS. Mermaid styles its SVG inline, so this one page allows inline
+    // styles; `sandbox` keeps it in an opaque origin even if opened directly.
+    public const string FrameCsp = "default-src 'none'; script-src mdv:; style-src mdv: 'unsafe-inline'; img-src data:; "
+                                 + "font-src 'none'; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; "
+                                 + "form-action 'none'; base-uri 'none'; sandbox allow-scripts";
 
     private static readonly Assembly Assembly = typeof(WebAssets).Assembly;
 
@@ -25,9 +33,9 @@ internal static class WebAssets
         [".css"] = "text/css; charset=utf-8",
     };
 
-    public static string Headers(string contentType, long length, bool csp) =>
+    public static string Headers(string contentType, long length, bool csp, string policy = Csp) =>
         $"Content-Type: {contentType}\r\nContent-Length: {length}\r\nX-Content-Type-Options: nosniff\r\nCache-Control: no-store"
-        + (csp ? $"\r\nContent-Security-Policy: {Csp}" : "");
+        + (csp ? $"\r\nContent-Security-Policy: {policy}" : "");
 
     /// <summary>Flat lookup: only index.html, .js and .css files, no subpaths.</summary>
     public static bool TryGet(Uri uri, out byte[] data, out string headers)
@@ -42,7 +50,7 @@ internal static class WebAssets
         using var ms = new MemoryStream();
         s.CopyTo(ms);
         data = ms.ToArray();
-        headers = Headers(mime, data.Length, csp: true);
+        headers = Headers(mime, data.Length, csp: true, policy: name == "mermaid.html" ? FrameCsp : Csp);
         return true;
     }
 

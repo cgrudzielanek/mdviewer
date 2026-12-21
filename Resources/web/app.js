@@ -30,6 +30,25 @@
   });
   const MD_LINK = /\.(?:md|markdown|mdown|mkd)(?:[?#]|$)/i;
 
+  // Mermaid diagrams: each one renders inside a sandboxed iframe (opaque origin, no network). We only send it the
+  // diagram text and accept a height back.
+  let diagrams = [];
+  const heights = new Map();       // diagram text -> last height, so a live reload doesn't make the page jump
+  const prefersDark = () => window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const drawDiagram = (d) => d.frame.contentWindow
+    && d.frame.contentWindow.postMessage({ type: 'mermaid-draw', src: d.src, dark: prefersDark() }, '*');
+  window.addEventListener('message', (e) => {
+    const d = diagrams.find((x) => x.frame.contentWindow && x.frame.contentWindow === e.source);
+    if (!d || !e.data) return;
+    if (e.data.type === 'mermaid-ready') drawDiagram(d);
+    else if (e.data.type === 'mermaid-size' && Number.isFinite(e.data.height)) {
+      const h = Math.min(Math.max(Math.round(e.data.height), 40), 6000);
+      heights.set(d.src, h);
+      d.frame.style.height = h + 'px';
+    }
+  });
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => diagrams.forEach(drawDiagram));
+
   const used = new Map();
   function slug(text) {
     const base = text.toLowerCase().trim()
@@ -72,6 +91,22 @@
       else i.setAttribute('disabled', '');
     });
 
+    const found = [];
+    frag.querySelectorAll('pre > code.language-mermaid').forEach((code) => {
+      const src = code.textContent;
+      if (src.length > 200000) return;                       // leave huge blocks as plain code
+      const frame = document.createElement('iframe');
+      frame.setAttribute('sandbox', 'allow-scripts');        // no same-origin: can't touch this page, storage or the app
+      frame.setAttribute('src', 'mermaid.html');
+      frame.setAttribute('title', 'Diagram');
+      frame.style.height = (heights.get(src) || 120) + 'px';
+      const box = document.createElement('div');
+      box.className = 'diagram';
+      box.appendChild(frame);
+      code.parentElement.replaceWith(box);
+      found.push({ frame, src });
+    });
+
     used.clear();
     const toc = [];
     frag.querySelectorAll('h1,h2,h3,h4,h5,h6').forEach((h) => {
@@ -80,6 +115,7 @@
     });
 
     content.replaceChildren(frag);
+    diagrams = found;
     content.querySelectorAll('pre code[class*="language-"]').forEach((el) => {
       const lang = (el.className.match(/language-([\w+#-]+)/) || [])[1];
       if (lang && hljs.getLanguage(lang)) hljs.highlightElement(el);

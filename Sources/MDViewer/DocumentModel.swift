@@ -331,7 +331,9 @@ final class DocumentModel: NSObject, ObservableObject {
 private final class MessageProxy: NSObject, WKScriptMessageHandler {
     weak var model: DocumentModel?
     func userContentController(_ c: WKUserContentController, didReceive message: WKScriptMessage) {
-        if let body = message.body as? [String: Any] { model?.handle(body) }
+        // Only the page itself talks to the app. A diagram frame (sandboxed, runs Mermaid) must not.
+        guard message.frameInfo.isMainFrame, let body = message.body as? [String: Any] else { return }
+        model?.handle(body)
     }
 }
 
@@ -341,6 +343,9 @@ extension DocumentModel: WKNavigationDelegate, WKUIDelegate {
         guard let target = action.request.url else { return decisionHandler(.cancel) }
         if target == BundleSchemeHandler.indexURL, action.navigationType == .other {
             return decisionHandler(.allow)               // our own page, nothing else
+        }
+        if target == BundleSchemeHandler.frameURL, action.targetFrame?.isMainFrame == false {
+            return decisionHandler(.allow)               // the diagram frame, only ever as a sub-frame
         }
         if action.navigationType == .linkActivated { Self.openExternally(target) }
         decisionHandler(.cancel)

@@ -60,7 +60,7 @@ final class PreviewViewController: NSViewController, QLPreviewingController, WKN
     }
 
     func userContentController(_ c: WKUserContentController, didReceive message: WKScriptMessage) {
-        guard let body = message.body as? [String: Any] else { return }
+        guard message.frameInfo.isMainFrame, let body = message.body as? [String: Any] else { return }
         switch body["type"] as? String {
         case "ready":
             ready = true
@@ -74,7 +74,9 @@ final class PreviewViewController: NSViewController, QLPreviewingController, WKN
     // A preview never navigates anywhere; links are inert.
     func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction,
                  decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
-        decisionHandler(action.request.url == BundleSchemeHandler.indexURL && action.navigationType == .other
-                        ? .allow : .cancel)
+        let url = action.request.url
+        let ownPage = url == BundleSchemeHandler.indexURL && action.navigationType == .other
+        let diagramFrame = url == BundleSchemeHandler.frameURL && action.targetFrame?.isMainFrame == false
+        decisionHandler(ownPage || diagramFrame ? .allow : .cancel)
     }
 }
