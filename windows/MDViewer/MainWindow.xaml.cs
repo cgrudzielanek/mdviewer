@@ -12,11 +12,18 @@ public partial class MainWindow : Window
 {
     private readonly Settings _settings = Settings.Load();
     private readonly List<TabItem> _tabs = new();
-    private bool _runtimeWarned;
+    private bool _runtimeWarned, _closing;
+    // The last "tab" is a "+": selecting it opens a new tab instead of showing anything.
+    private readonly TabItem _plus = new()
+    {
+        Header = new TextBlock { Text = "＋", FontSize = 15, Margin = new Thickness(4, 0, 4, 0) },
+        ToolTip = "New tab (Ctrl+T)",
+    };
 
     public MainWindow(string[] args)
     {
         InitializeComponent();
+        Tabs.Items.Add(_plus);
         ApplyAppearance(_settings.Appearance, save: false);
         Loaded += async (_, _) =>
         {
@@ -42,14 +49,20 @@ public partial class MainWindow : Window
             Content = "✕", Margin = new Thickness(8, 0, 0, 0), Padding = new Thickness(4, 0, 4, 0),
             BorderThickness = new Thickness(0), Background = System.Windows.Media.Brushes.Transparent, ToolTip = "Close tab (Ctrl+W)",
         };
-        var item = new TabItem { Header = new StackPanel { Orientation = Orientation.Horizontal, Children = { title, close } }, Tag = doc };
+        var header = new Border
+        {
+            BorderThickness = new Thickness(0, 0, 0, 2), BorderBrush = System.Windows.Media.Brushes.Transparent,
+            Padding = new Thickness(0, 0, 0, 2),
+            Child = new StackPanel { Orientation = Orientation.Horizontal, Children = { title, close } },
+        };
+        var item = new TabItem { Header = header, Tag = doc };
         doc.TitleChanged += d => { title.Text = d.Title; item.ToolTip = d.FilePath; if (Current == d) UpdateWindowTitle(); };
         doc.OpenRequested += (path, anchor) => _ = OpenPathAsync(path, anchor);
         close.Click += (_, _) => CloseTab(item);
 
         Host.Children.Add(doc);
         _tabs.Add(item);
-        Tabs.Items.Add(item);
+        Tabs.Items.Insert(Tabs.Items.Count - 1, item);      // before the "+"
         Tabs.SelectedItem = item;
         try
         {
@@ -96,18 +109,41 @@ public partial class MainWindow : Window
         var doc = (DocumentTab)item.Tag;
         if (_tabs.Count == 1) { Close(); return; }
         int index = _tabs.IndexOf(item);
-        _tabs.Remove(item);
-        Tabs.Items.Remove(item);
-        Host.Children.Remove(doc);
-        doc.Close();
-        Tabs.SelectedIndex = Math.Min(index, _tabs.Count - 1);
+        _closing = true;                                     // don't treat a passing selection of "+" as a click
+        try
+        {
+            Tabs.SelectedItem = _tabs[index < _tabs.Count - 1 ? index + 1 : index - 1];
+            _tabs.Remove(item);
+            Tabs.Items.Remove(item);
+            Host.Children.Remove(doc);
+            doc.Close();
+        }
+        finally { _closing = false; }
+        RefreshTabs();
     }
 
     private void OnTabSelected(object sender, SelectionChangedEventArgs e)
     {
         if (e.Source != Tabs) return;
+        if (Tabs.SelectedItem == _plus)
+        {
+            if (!_closing && _tabs.Count > 0) _ = NewTabAsync();   // the "+" was clicked
+            return;
+        }
+        RefreshTabs();
+    }
+
+    /// <summary>Shows the selected document, hides the rest, and marks the active tab (underline + semibold).</summary>
+    private void RefreshTabs()
+    {
         foreach (var t in _tabs)
-            ((DocumentTab)t.Tag).Visibility = t == Tabs.SelectedItem ? Visibility.Visible : Visibility.Collapsed;
+        {
+            bool selected = t == Tabs.SelectedItem;
+            ((DocumentTab)t.Tag).Visibility = selected ? Visibility.Visible : Visibility.Collapsed;
+            var header = (Border)t.Header;
+            header.BorderBrush = selected ? SystemColors.HighlightBrush : System.Windows.Media.Brushes.Transparent;
+            ((TextBlock)((StackPanel)header.Child).Children[0]).FontWeight = selected ? FontWeights.SemiBold : FontWeights.Normal;
+        }
         UpdateWindowTitle();
     }
 

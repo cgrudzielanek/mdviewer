@@ -23,7 +23,7 @@ public partial class DocumentTab : UserControl
     public const int MaxDocumentBytes = 20 * 1024 * 1024;
     private const int MaxImageBytes = 30 * 1024 * 1024;
 
-    private static readonly Dictionary<string, string> ImageTypes = new(StringComparer.OrdinalIgnoreCase)
+    internal static readonly Dictionary<string, string> ImageTypes = new(StringComparer.OrdinalIgnoreCase)
     {
         [".png"] = "image/png", [".jpg"] = "image/jpeg", [".jpeg"] = "image/jpeg", [".gif"] = "image/gif",
         [".webp"] = "image/webp", [".svg"] = "image/svg+xml", [".bmp"] = "image/bmp", [".ico"] = "image/x-icon",
@@ -61,9 +61,12 @@ public partial class DocumentTab : UserControl
 
     public async Task InitializeAsync()
     {
+        Log.Write("tab: creating environment");
         var env = await WebHost.GetEnvironmentAsync();
+        Log.Write("tab: environment ready, ensuring core");
         await Web.EnsureCoreWebView2Async(env);
-        var core = Web.CoreWebView2;
+        var core = Web.CoreWebView2 ?? throw new InvalidOperationException("WebView2 started but has no core.");
+        Log.Write("tab: core ready (" + core.Source + ")");
 
         var s = core.Settings;
         s.AreDevToolsEnabled = false;
@@ -86,6 +89,7 @@ public partial class DocumentTab : UserControl
         core.ProcessFailed += (_, _) => Dispatcher.Invoke(() => { _pageReady = false; core.Navigate(WebAssets.Index.ToString()); });
 
         core.Navigate(WebAssets.Index.ToString());
+        Log.Write("tab: navigating");
         // Only now hide the web view for an empty tab: WebView2 initializes while it is visible.
         if (FilePath is null) ShowMessage("Open a Markdown file with Ctrl+O, or drop one here.");
     }
@@ -396,7 +400,7 @@ public partial class DocumentTab : UserControl
     private void SetToc(IReadOnlyList<TocEntry> items)
     {
         TocList.ItemsSource = items;
-        TocColumn.Width = items.Count == 0 ? new GridLength(0) : new GridLength(240);
+        TocColumn.Width = items.Count == 0 ? new GridLength(0) : new GridLength(220);
     }
 
     private async void OnTocSelected(object sender, SelectionChangedEventArgs e)

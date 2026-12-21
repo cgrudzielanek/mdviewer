@@ -32,14 +32,6 @@
             </MenuItem>
         </Menu>
 
-        <!-- Always-visible "+" so a new tab is one click away, next to Open and Appearance. -->
-        <Border DockPanel.Dock="Top" Padding="6,4" BorderThickness="0,0,0,1" BorderBrush="#33808080">
-            <DockPanel LastChildFill="False">
-                <Button DockPanel.Dock="Left" Content="＋" ToolTip="New tab (Ctrl+T)" Width="32" Click="OnNewTab"/>
-                <Button DockPanel.Dock="Left" Content="Open…" Margin="6,0,0,0" Padding="12,2" Click="OnOpen"/>
-            </DockPanel>
-        </Border>
-
         <!-- Headers only. The documents live in Host: a WebView2 inside a TabControl is torn down on every switch. -->
         <TabControl x:Name="Tabs" DockPanel.Dock="Top" BorderThickness="0" Padding="0"
                     SelectionChanged="OnTabSelected"/>
