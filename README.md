@@ -1,6 +1,7 @@
 # MDViewer
 
 Small native macOS Markdown viewer. Swift + SwiftUI shell, WKWebView for rendering. macOS 14+.
+There is also a Windows version (see [Windows version](#windows-version)).
 
 ## Build and run
 
@@ -27,6 +28,14 @@ For Finder association, right-click a `.md` > Get Info > Open with > MDViewer > 
   `xcrun notarytool submit dist/MDViewer-<version>.zip --apple-id <id> --team-id <TEAMID> --password <app-specific> --wait`
   then `xcrun stapler staple build/MDViewer.app`, and run `./package.sh` again. Change the bundle ID from the
   `dev.local.MDViewer` placeholder (in both plists) first; that resets saved folder grants once.
+
+## Windows version
+
+`windows/` holds a Windows port: a WPF shell with WebView2, rendering with the same `Resources/web` and the same
+content security policy as the Mac app, plus the same folder-confinement rules. Builds for x64 and ARM64 come from
+GitHub Actions (Actions > Windows build > Artifacts); each zip has a self-contained exe and a small one that needs the
+.NET 10 Desktop Runtime. The exe is unsigned, so Windows SmartScreen will warn on first run. See
+[windows/README.md](windows/README.md) for features, build steps, what's been tested and what isn't.
 
 ## Features
 
