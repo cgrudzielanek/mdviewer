@@ -1,0 +1,48 @@
+<Window x:Class="MDViewer.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="MDViewer" Width="1100" Height="760" MinWidth="520" MinHeight="360"
+        AllowDrop="True" DragOver="OnDragOver" Drop="OnDrop">
+    <DockPanel>
+        <Menu DockPanel.Dock="Top">
+            <MenuItem Header="_File">
+                <MenuItem Header="_New Tab" InputGestureText="Ctrl+T" Click="OnNewTab"/>
+                <MenuItem Header="_Open…" InputGestureText="Ctrl+O" Click="OnOpen"/>
+                <MenuItem Header="Open _Folder Access…" InputGestureText="Ctrl+Shift+O" Click="OnChooseFolder"/>
+                <Separator/>
+                <MenuItem Header="_Export as PDF…" InputGestureText="Ctrl+Shift+E" Click="OnExportPdf"/>
+                <MenuItem Header="_Print…" InputGestureText="Ctrl+P" Click="OnPrint"/>
+                <Separator/>
+                <MenuItem Header="_Close Tab" InputGestureText="Ctrl+W" Click="OnCloseTab"/>
+                <MenuItem Header="E_xit" Click="OnExit"/>
+            </MenuItem>
+            <MenuItem Header="_View">
+                <MenuItem Header="Zoom _In" InputGestureText="Ctrl+=" Click="OnZoomIn"/>
+                <MenuItem Header="Zoom _Out" InputGestureText="Ctrl+-" Click="OnZoomOut"/>
+                <MenuItem Header="_Actual Size" InputGestureText="Ctrl+0" Click="OnZoomReset"/>
+                <Separator/>
+                <MenuItem x:Name="AppearanceMenu" Header="A_ppearance">
+                    <MenuItem x:Name="AppSystem" Header="System" IsCheckable="True" Click="OnAppearance" Tag="system"/>
+                    <MenuItem x:Name="AppLight" Header="Light" IsCheckable="True" Click="OnAppearance" Tag="light"/>
+                    <MenuItem x:Name="AppDark" Header="Dark" IsCheckable="True" Click="OnAppearance" Tag="dark"/>
+                </MenuItem>
+            </MenuItem>
+            <MenuItem Header="_Help">
+                <MenuItem Header="_Licenses" Click="OnLicenses"/>
+            </MenuItem>
+        </Menu>
+
+        <!-- Always-visible "+" so a new tab is one click away, next to Open and Appearance. -->
+        <Border DockPanel.Dock="Top" Padding="6,4" BorderThickness="0,0,0,1" BorderBrush="#33808080">
+            <DockPanel LastChildFill="False">
+                <Button DockPanel.Dock="Left" Content="＋" ToolTip="New tab (Ctrl+T)" Width="32" Click="OnNewTab"/>
+                <Button DockPanel.Dock="Left" Content="Open…" Margin="6,0,0,0" Padding="12,2" Click="OnOpen"/>
+            </DockPanel>
+        </Border>
+
+        <!-- Headers only. The documents live in Host: a WebView2 inside a TabControl is torn down on every switch. -->
+        <TabControl x:Name="Tabs" DockPanel.Dock="Top" BorderThickness="0" Padding="0"
+                    SelectionChanged="OnTabSelected"/>
+        <Grid x:Name="Host"/>
+    </DockPanel>
+</Window>

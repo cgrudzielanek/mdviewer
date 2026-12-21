@@ -7,3 +7,7 @@ dist/
 tools/AppIcon.iconset/
 tools/AppIcon.icns
 tools/icon-1024.png
+
+# .NET build output
+windows/**/bin/
+windows/**/obj/

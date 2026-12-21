@@ -1,7 +1,8 @@
 'use strict';
 (function () {
   const content = document.getElementById('content');
-  const post = (msg) => window.webkit.messageHandlers.mdv.postMessage(msg);
+  // Native bridge: WKWebView on macOS, WebView2 on Windows. Same message shapes either way.
+  const post = (msg) => (window.webkit ? window.webkit.messageHandlers.mdv : window.chrome.webview).postMessage(msg);
 
   // Sanitizer policy: no inline styles/ids/forms; only http(s), mailto and #anchors as URLs
   // (data: is allowed on <img> by DOMPurify itself; non-data images are replaced below).
