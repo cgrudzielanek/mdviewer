@@ -13,7 +13,7 @@
 }
 html { background: var(--bg); }
 body { margin: 0; color: var(--fg); background: var(--bg);
-  font: 15px/1.65 -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Segoe UI Variable Text", "Segoe UI", sans-serif;
+  font: 15px/1.65 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
   -webkit-font-smoothing: antialiased; }
 #content { max-width: 860px; margin: 0 auto; padding: 28px 36px 80px; overflow-wrap: break-word; }
 #content > :first-child { margin-top: 0; }
@@ -30,7 +30,7 @@ li + li { margin-top: .25em; }
 li > input[type=checkbox] { margin: 0 .4em 0 -1.4em; vertical-align: middle; }
 blockquote { padding: 0 1em; color: var(--quote); border-left: .25em solid var(--border); }
 hr { height: 1px; border: 0; background: var(--border); margin: 1.6em 0; }
-code, pre { font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, "Cascadia Mono", Consolas, monospace; }
+code, pre { font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
 :not(pre) > code { background: var(--code-bg); padding: .1em .3em; border-radius: 5px; }
 td code, th code { white-space: nowrap; }   /* keep names like rg-lz-np-dev-eus2 in one piece; the table scrolls instead */
 pre { background: var(--code-bg); border-radius: 8px; padding: 14px 16px; overflow-x: auto; }
