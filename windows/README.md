@@ -3,10 +3,13 @@
 Same idea as the Mac app: a small Markdown viewer. WPF shell + WebView2, rendering with the same `Resources/web`
 (marked, DOMPurify, highlight.js) and the same content rules, so a Markdown file can't load anything from the network.
 
-**Status: first cut. It compiles and publishes, but it has not been run on Windows yet.** Expect rough edges.
+**Status: first release candidate.** Tested on Windows 11 x64 (in Parallels): startup, rendering, tabs, shortcuts,
+drag/drop, live reload, folder banner, size cap, appearance, print/PDF, and a 22-case path-confinement self-test
+(`MDViewer.exe --selftest <folder>`, includes a real directory junction). Not yet tested: ARM64, Windows 10, symlinks
+(the self-test needs an elevated prompt for those), SmartScreen/Defender behavior on other machines.
 
 ## Features so far
-Tabs (Ctrl+T / Ctrl+W / Ctrl+1-9 / Ctrl+Tab), open and drag/drop, live reload (poll, handles atomic saves), contents
+Tabs (Ctrl+T / Ctrl+W / Ctrl+1-9 / Ctrl+Tab, "+" in the tab strip), open and drag/drop (anywhere on the window), live reload (poll, handles atomic saves), contents
 sidebar, relative images and links confined to a folder, light/dark/system, zoom, print and export to PDF, 20 MB file cap.
 
 ## Folder rule
